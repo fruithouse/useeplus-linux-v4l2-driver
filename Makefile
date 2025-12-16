@@ -1,18 +1,15 @@
-obj-m := supercamera_simple.o
+obj-m := supercamera_v4l2.o
 
 KERNELDIR ?= /lib/modules/$(shell uname -r)/build
 
-all: driver test
+all: driver
 
 driver:
 	$(MAKE) -C $(KERNELDIR) M=$(PWD) modules
 
-test: simple-test.c
-	gcc -o simple-test simple-test.c
-
 clean:
 	$(MAKE) -C $(KERNELDIR) M=$(PWD) clean
-	rm -f simple-test
+	rm -f *.o *.ko *.mod.c .*.cmd modules.order Module.symvers
 
 install:
 	$(MAKE) -C $(KERNELDIR) M=$(PWD) modules_install
