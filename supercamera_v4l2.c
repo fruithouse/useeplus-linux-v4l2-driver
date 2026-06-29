@@ -478,7 +478,7 @@ static int camera_probe(struct usb_interface *interface, const struct usb_device
     dev->queue.mem_ops = &vb2_vmalloc_memops;
     dev->queue.timestamp_flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC;
     dev->queue.lock = &dev->lock;
-    dev->queue.min_buffers_needed = 2; // Need at least 2 buffers
+    dev->queue.min_queued_buffers = 2; // Need at least 2 buffers
     
     ret = vb2_queue_init(&dev->queue);
     if (ret) goto err_v4l2;
