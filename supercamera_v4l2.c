@@ -215,9 +215,62 @@ static int vidioc_s_fmt_vid_cap(struct file *file, void *priv,
     return vidioc_try_fmt_vid_cap(file, priv, f);
 }
 
+/*
+ * Enumerate the available video inputs.
+ *
+ * V4L2 applications commonly query the available inputs during device
+ * initialisation, even for simple USB cameras.
+ *
+ * The UseePlus protocol does not currently expose lens selection and this
+ * driver therefore presents a single logical camera input. Some hardware
+ * variants are known to have two physical lenses, but they are not yet
+ * represented as separate V4L2 inputs.
+ */
+static int camera_enum_input(struct file *file, void *priv,
+                             struct v4l2_input *inp)
+{
+    if (inp->index != 0)
+        return -EINVAL;
+
+    memset(inp, 0, sizeof(*inp));
+    inp->index = 0;
+    inp->type = V4L2_INPUT_TYPE_CAMERA;
+    strscpy(inp->name, "Supercamera", sizeof(inp->name));
+
+    return 0;
+}
+
+/*
+ * Return the currently selected input.
+ *
+ * At present the driver exposes only a single logical input, so this
+ * function always reports input zero.
+ */
+static int camera_g_input(struct file *file, void *priv,
+                          unsigned int *index)
+{
+    *index = 0;
+    return 0;
+}
+
+/*
+ * Select the active video input.
+ *
+ * Only input zero is currently supported. Attempts to select any other
+ * input are rejected with -EINVAL.
+ */
+static int camera_s_input(struct file *file, void *priv,
+                          unsigned int index)
+{
+    return (index == 0) ? 0 : -EINVAL;
+}
+
 static const struct v4l2_ioctl_ops camera_ioctl_ops = {
     .vidioc_querycap      = vidioc_querycap,
     .vidioc_enum_fmt_vid_cap = vidioc_enum_fmt_vid_cap,
+    .vidioc_enum_input = camera_enum_input,
+    .vidioc_g_input    = camera_g_input,
+    .vidioc_s_input    = camera_s_input,
     .vidioc_g_fmt_vid_cap = vidioc_g_fmt_vid_cap,
     .vidioc_try_fmt_vid_cap = vidioc_try_fmt_vid_cap,
     .vidioc_s_fmt_vid_cap = vidioc_s_fmt_vid_cap,
