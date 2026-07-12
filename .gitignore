@@ -1,0 +1,15 @@
+# Kernel module build products
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+.*.cmd
+Module.symvers
+modules.order
+
+# Generated patch files
+000*.patch
+
+# Editor backups 
+*~
